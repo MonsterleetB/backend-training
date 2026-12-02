@@ -1,0 +1,37 @@
+package personal.backend_training.utils;
+
+import personal.backend_training.entities.User;
+
+import java.time.LocalDate;
+
+/// A list of different functions generating test users to avoid duplication
+public class TestUsers {
+
+    public static User testUser1() {
+        return new User("jean83", LocalDate.of(1985, 1, 1), "France");
+    }
+
+    public static User testUser2() {
+        return new User("Christine06", LocalDate.of(1986, 2, 2), "France");
+    }
+
+    public static User testUser3() {
+        return new User("S0PHIE59", LocalDate.of(1995, 3, 3), "France");
+    }
+
+    public static User testUserTooYoung() {
+        return new User("googoogaga", LocalDate.now(), "France");
+    }
+
+    public static User testUserNotFrench() {
+        return new User("JamesUSA", LocalDate.of(1999,4,4), "USA");
+    }
+
+    public static User testUserForeignYoung() {
+        return new User("ElNino", LocalDate.now(), "Spain");
+    }
+
+    public static User testUserDummy() {
+        return new User("dummy", LocalDate.now(), "dummy");
+    }
+}

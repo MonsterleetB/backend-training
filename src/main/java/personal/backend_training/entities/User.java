@@ -1,0 +1,85 @@
+package personal.backend_training.entities;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+import java.time.LocalDate;
+import java.util.Date;
+import java.util.Objects;
+
+@Entity
+@Table(name = "users") // Needed because of user is a reserved keyword
+public class User {
+    @Id
+    @GeneratedValue(strategy = GenerationType.AUTO)
+    private Long id;
+
+    /// Username must not be blank and must not be too long
+    @NotBlank
+    @Size(max = 64)
+    private String username;
+
+    @NotNull
+    @JsonFormat(pattern="yyyy-MM-dd")
+    private LocalDate birthdate;
+
+    /// Country must not be blank and must not be too long
+    @NotBlank
+    @Size(max = 64)
+    private String country;
+
+    public User() {}
+
+    public User(String username, LocalDate birthdate, String country) {
+        this.username = username;
+        this.birthdate = birthdate;
+        this.country = country;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public LocalDate getBirthdate() {
+        return birthdate;
+    }
+
+    public void setBirthdate(LocalDate birthdate) {
+        this.birthdate = birthdate;
+    }
+
+    public String getCountry() {
+        return country;
+    }
+
+    public void setCountry(String country) {
+        this.country = country;
+    }
+
+    @Override
+    public String toString() {
+        return "User{" +
+                "username='" + username + '\'' +
+                ", birthdate=" + birthdate +
+                ", country='" + country + '\'' +
+                '}';
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof User user)) return false;
+        return Objects.equals(id, user.id) && Objects.equals(username, user.username) && Objects.equals(birthdate, user.birthdate) && Objects.equals(country, user.country);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, username, birthdate, country);
+    }
+}
