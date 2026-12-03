@@ -9,6 +9,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import personal.backend_training.entities.User;
+import personal.backend_training.exceptions.DuplicateUsernameException;
+import personal.backend_training.exceptions.InvalidBirthdateException;
+import personal.backend_training.exceptions.InvalidCountryException;
 import personal.backend_training.repositories.UserRepository;
 import personal.backend_training.utils.TestUsers;
 
@@ -32,6 +35,7 @@ class UserServiceTest {
     User u2;
     User u3;
     User uTooYoung;
+    User uFuture;
     User uNotFrench;
     User uBoth;
 
@@ -44,6 +48,7 @@ class UserServiceTest {
         u2 = TestUsers.testUser2();
         u3 = TestUsers.testUser3();
         uTooYoung = TestUsers.testUserTooYoung();
+        uFuture = TestUsers.testUserFuture();
         uNotFrench = TestUsers.testUserNotFrench();
         uBoth = TestUsers.testUserForeignYoung();
     }
@@ -53,8 +58,58 @@ class UserServiceTest {
     @Test
     void registerUserTest() {
         service.registerUser(u1);
+        service.registerUser(u2);
 
         verify(repository, times(1)).save(u1);
-        verify(repository, times(0)).save(u2);
+        verify(repository, times(1)).save(u2);
+        verify(repository, times(0)).save(u3);
+    }
+
+    /// verifying it is correctly saved by the database
+    @Test
+    void registerUserDuplicateTest() {
+        when(repository.findByUsername(u1.getUsername())).thenReturn(null);
+
+        service.registerUser(u1);
+
+        when(repository.findByUsername(u3.getUsername())).thenReturn(null);
+
+        service.registerUser(u3);
+
+        when(repository.findByUsername(u3.getUsername())).thenReturn(u3);
+
+        assertThrows(DuplicateUsernameException.class, () -> service.registerUser(u3));
+
+        verify(repository, times(1)).save(u1);
+        verify(repository, times(1)).save(u3);
+    }
+
+    /// Testing registerUser for birthdate checks
+    @Test
+    void registerUserBirthdateTest() {
+        assertThrows(InvalidBirthdateException.class, () -> service.registerUser(uTooYoung));
+        assertThrows(InvalidBirthdateException.class, () -> service.registerUser(uFuture));
+        assertThrows(InvalidBirthdateException.class, () -> service.registerUser(uBoth));
+        verify(repository, times(0)).save(any());
+    }
+
+    /// Testing registerUser for country check
+    @Test
+    void registerUserCountryTest() {
+        assertThrows(InvalidCountryException.class, () -> service.registerUser(uNotFrench));
+
+        // Birthdate checks before country check so this check doesn't execute
+        // assertThrows(InvalidCountryException.class, () -> service.registerUser(uBoth));
+
+        verify(repository, times(0)).save(any());
+
+        // additional checks for country syntax, not needed normally needed
+        // because already covered by previous tests but just in case the
+        // test users countries are modified for some reason
+        service.registerUser(new User("test1", LocalDate.of(1999,1,1), "fr"));
+        service.registerUser(new User("test2", LocalDate.of(1999,1,1), "france"));
+        service.registerUser(new User("test3", LocalDate.of(1999,1,1), "Fr"));
+        service.registerUser(new User("test4", LocalDate.of(1999,1,1), "France"));
+
     }
 }

@@ -1,11 +1,13 @@
 package personal.backend_training.controllers;
 
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 import personal.backend_training.entities.User;
-import personal.backend_training.repositories.UserRepository;
+import personal.backend_training.exceptions.DuplicateUsernameException;
+import personal.backend_training.exceptions.InvalidBirthdateException;
+import personal.backend_training.exceptions.InvalidCountryException;
 import personal.backend_training.services.UserService;
 
 import java.util.List;
@@ -26,7 +28,14 @@ public class UserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void register(@Valid @RequestBody User user) {
-        service.registerUser(user);
+        try {
+            service.registerUser(user);
+        } catch (DuplicateUsernameException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT);
+        } catch (InvalidBirthdateException | InvalidCountryException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+
     }
 
     @GetMapping

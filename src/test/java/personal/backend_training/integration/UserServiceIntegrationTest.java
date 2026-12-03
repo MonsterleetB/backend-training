@@ -5,13 +5,21 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import personal.backend_training.entities.User;
+import personal.backend_training.exceptions.DuplicateUsernameException;
+import personal.backend_training.exceptions.InvalidBirthdateException;
+import personal.backend_training.exceptions.InvalidCountryException;
 import personal.backend_training.repositories.UserRepository;
 import personal.backend_training.services.UserService;
 import personal.backend_training.utils.TestUsers;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 @SpringBootTest
 class UserServiceIntegrationTest {
@@ -25,6 +33,7 @@ class UserServiceIntegrationTest {
     User u2;
     User u3;
     User uTooYoung;
+    User uFuture;
     User uNotFrench;
     User uBoth;
 
@@ -39,6 +48,7 @@ class UserServiceIntegrationTest {
         u2 = TestUsers.testUser2();
         u3 = TestUsers.testUser3();
         uTooYoung = TestUsers.testUserTooYoung();
+        uFuture = TestUsers.testUserFuture();
         uNotFrench = TestUsers.testUserNotFrench();
         uBoth = TestUsers.testUserForeignYoung();
     }
@@ -55,6 +65,37 @@ class UserServiceIntegrationTest {
 
         assertNotNull(repository.findByUsername(u1.getUsername()));
         assertNull(repository.findByUsername(u2.getUsername()));
+    }
+
+    /// verifying it is correctly saved by the database
+    @Test
+    void registerUserDuplicateTest() {
+        service.registerUser(u1);
+        service.registerUser(u3);
+        assertThrows(DuplicateUsernameException.class, () -> service.registerUser(u3));
+        assertNotNull(repository.findByUsername(u1.getUsername()));
+        assertNotNull(repository.findByUsername(u3.getUsername()));
+    }
+
+    /// Testing registerUser for birthdate checks
+    @Test
+    void registerUserBirthdateTest() {
+        assertThrows(InvalidBirthdateException.class, () -> service.registerUser(uTooYoung));
+        assertThrows(InvalidBirthdateException.class, () -> service.registerUser(uFuture));
+        assertThrows(InvalidBirthdateException.class, () -> service.registerUser(uBoth));
+
+        assertEquals(0, repository.count());
+    }
+
+    /// Testing registerUser for country check
+    @Test
+    void registerUserCountryTest() {
+        assertThrows(InvalidCountryException.class, () -> service.registerUser(uNotFrench));
+
+        // Birthdate checks before country check so this check doesn't execute
+        // assertThrows(InvalidCountryException.class, () -> service.registerUser(uBoth));
+
+        assertEquals(0, repository.count());
     }
 
     /// Here we quickly test getAll by adding a few users

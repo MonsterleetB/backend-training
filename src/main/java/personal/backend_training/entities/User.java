@@ -17,15 +17,19 @@ public class User {
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    /// Username must not be blank and must not be too long
+    /// Username must not be blank, unique and must not be too long
     @NotBlank
     @Size(max = 64)
+    @Column(unique=true)
     private String username;
 
     @NotNull
     @JsonFormat(pattern="yyyy-MM-dd")
     private LocalDate birthdate;
 
+    // I just realized that we don't technically need to keep the country
+    // since we only store french users, but might as well keep it
+    // to include other countries in the future
     /// Country must not be blank and must not be too long
     @NotBlank
     @Size(max = 64)
