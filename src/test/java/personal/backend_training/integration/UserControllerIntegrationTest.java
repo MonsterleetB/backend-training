@@ -12,7 +12,6 @@ import personal.backend_training.services.UserService;
 import personal.backend_training.utils.TestUsers;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 @SpringBootTest
@@ -56,6 +55,13 @@ public class UserControllerIntegrationTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody(new ParameterizedTypeReference<List<User>>() {});
+
+        // Get specific user
+        restTestClient.get()
+                .uri("/?username="+u1.getUsername())
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(User.class);
     }
 
     /// Check all the created error handling
@@ -137,5 +143,14 @@ public class UserControllerIntegrationTest {
                 .body(noCountry)
                 .exchange()
                 .expectStatus().isBadRequest();
+    }
+
+    /// test getting unknown user
+    @Test
+    void getUnknownUserTest() {
+        restTestClient.get()
+                .uri("/?username=NoOne")
+                .exchange()
+                .expectStatus().isNotFound();
     }
 }

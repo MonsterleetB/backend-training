@@ -9,10 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.client.RestTestClient;
 import personal.backend_training.entities.User;
-import personal.backend_training.exceptions.DuplicateUsernameException;
-import personal.backend_training.exceptions.InvalidBirthdateException;
-import personal.backend_training.exceptions.InvalidCountryException;
-import personal.backend_training.exceptions.InvalidPhoneNumberException;
+import personal.backend_training.exceptions.*;
 import personal.backend_training.services.UserService;
 import personal.backend_training.utils.TestUsers;
 
@@ -86,6 +83,26 @@ class UserControllerTest {
                 .uri("/")
                 .exchange()
                 .expectStatus().isOk();
+    }
+
+    /// Test that correct HTTP code is returned when user is not found
+    @Test
+    void getUserByUsernameTest() {
+        when(service.getUserByUsername(dummy.getUsername())).thenReturn(dummy);
+
+        restTestClient.get()
+                .uri("/?username="+dummy.getUsername())
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody(User.class);
+
+        doThrow(new UserNotFoundException("")).when(service).getUserByUsername(dummy.getUsername());
+
+        restTestClient.get()
+                .uri("/?username="+dummy.getUsername())
+                .exchange()
+                .expectStatus().isNotFound();
+
     }
 
 }

@@ -5,10 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import personal.backend_training.entities.User;
-import personal.backend_training.exceptions.DuplicateUsernameException;
-import personal.backend_training.exceptions.InvalidBirthdateException;
-import personal.backend_training.exceptions.InvalidCountryException;
-import personal.backend_training.exceptions.InvalidPhoneNumberException;
+import personal.backend_training.exceptions.*;
 import personal.backend_training.repositories.UserRepository;
 import personal.backend_training.services.UserService;
 import personal.backend_training.utils.TestUsers;
@@ -127,5 +124,23 @@ class UserServiceIntegrationTest {
         assertTrue(users.contains(u2));
         assertFalse(users.contains(u3));
 
+    }
+
+    /// Here we quickly test getAll by adding a few users
+    /// and verifying they are all here
+    @Test
+    void getUserByUsernameTest() {
+        assertEquals(0, service.getAll().size());
+
+        service.registerUser(u1);
+        service.registerUser(u2);
+
+        User firstUser = service.getUserByUsername(u1.getUsername());
+        assertEquals(u1, firstUser);
+
+        User secondUser = service.getUserByUsername(u2.getUsername());
+        assertEquals(u2, secondUser);
+
+        assertThrows(UserNotFoundException.class, () -> service.getUserByUsername("No one"));
     }
 }

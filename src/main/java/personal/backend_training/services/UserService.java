@@ -3,10 +3,7 @@ package personal.backend_training.services;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import personal.backend_training.entities.User;
-import personal.backend_training.exceptions.InvalidBirthdateException;
-import personal.backend_training.exceptions.InvalidCountryException;
-import personal.backend_training.exceptions.DuplicateUsernameException;
-import personal.backend_training.exceptions.InvalidPhoneNumberException;
+import personal.backend_training.exceptions.*;
 import personal.backend_training.repositories.UserRepository;
 
 import java.time.LocalDate;
@@ -70,5 +67,16 @@ public class UserService {
     /// @return a list of users
     public List<User> getAll() {
         return repository.findAll();
+    }
+
+    /// Gets a user from its username
+    /// @param username the username of the wanted user
+    /// @return the user if found, otherwise null
+    public User getUserByUsername(String username) throws UserNotFoundException {
+        User foundUser = repository.findByUsername(username);
+        if (foundUser == null) {
+            throw new UserNotFoundException("No user with that user name was found");
+        }
+        return foundUser;
     }
 }

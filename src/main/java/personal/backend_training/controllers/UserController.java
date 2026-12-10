@@ -5,10 +5,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import personal.backend_training.entities.User;
-import personal.backend_training.exceptions.DuplicateUsernameException;
-import personal.backend_training.exceptions.InvalidBirthdateException;
-import personal.backend_training.exceptions.InvalidCountryException;
-import personal.backend_training.exceptions.InvalidPhoneNumberException;
+import personal.backend_training.exceptions.*;
 import personal.backend_training.services.UserService;
 
 import java.util.List;
@@ -38,6 +35,16 @@ public class UserController {
     @ResponseStatus(HttpStatus.OK)
     public List<User> getAll() {
         return service.getAll();
+    }
+
+    @GetMapping(params = "username")
+    @ResponseStatus(HttpStatus.OK)
+    public User getUserByUsername(@RequestParam String username) {
+        try {
+            return service.getUserByUsername(username);
+        } catch (UserNotFoundException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
     }
 
 

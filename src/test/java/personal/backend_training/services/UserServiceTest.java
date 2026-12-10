@@ -9,10 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import personal.backend_training.entities.User;
-import personal.backend_training.exceptions.DuplicateUsernameException;
-import personal.backend_training.exceptions.InvalidBirthdateException;
-import personal.backend_training.exceptions.InvalidCountryException;
-import personal.backend_training.exceptions.InvalidPhoneNumberException;
+import personal.backend_training.exceptions.*;
 import personal.backend_training.repositories.UserRepository;
 import personal.backend_training.utils.TestUsers;
 
@@ -135,5 +132,17 @@ class UserServiceTest {
 
         verify(repository, times(4)).save(any());
 
+    }
+
+    /// Quick test for get User by username
+    @Test
+    void getUserByUsernameTest() {
+        when(repository.findByUsername(u1.getUsername())).thenReturn(u1);
+
+        assertEquals(u1, service.getUserByUsername(u1.getUsername()));
+
+        when(repository.findByUsername(u2.getUsername())).thenReturn(null);
+
+        assertThrows(UserNotFoundException.class, () -> service.getUserByUsername(u2.getUsername()));
     }
 }
