@@ -6,16 +6,20 @@ import personal.backend_training.entities.User;
 import personal.backend_training.exceptions.InvalidBirthdateException;
 import personal.backend_training.exceptions.InvalidCountryException;
 import personal.backend_training.exceptions.DuplicateUsernameException;
+import personal.backend_training.exceptions.InvalidPhoneNumberException;
 import personal.backend_training.repositories.UserRepository;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.regex.Pattern;
 
 @Service
 public class UserService {
     private static final int MAJORITY_AGE = 18;
 
     private final UserRepository repository;
+
+    private static final Pattern PHONE_NUMBER_PATTERN = Pattern.compile("^(\\+33|0)( |\\-|)[1-9](([0-9]{2})|(( |\\-)[0-9]{2})){4}$");
 
     public UserService(UserRepository repository) {
         this.repository = repository;
@@ -24,7 +28,7 @@ public class UserService {
     /// Adds a new user to the database
     /// @param user newly created user (received from controller)
     @Transactional
-    public void registerUser(User user) throws DuplicateUsernameException, InvalidBirthdateException, InvalidCountryException {
+    public void registerUser(User user) throws DuplicateUsernameException, InvalidBirthdateException, InvalidCountryException, InvalidPhoneNumberException {
         // Most Username checks are covered by the annotations in entity
         // Duplicate username check
         if (repository.findByUsername(user.getUsername()) != null) {
@@ -47,6 +51,16 @@ public class UserService {
         // Country check
         if (!List.of("FR","FRANCE").contains(user.getCountry())) {
             throw new InvalidCountryException("User must reside in France.");
+        }
+
+        // Gender check is done automatically since it's an ENUM
+
+        // Phone number check
+        if (user.getPhoneNumber() == null || user.getPhoneNumber().isBlank()) {
+            user.setPhoneNumber(null);
+        } else if (!PHONE_NUMBER_PATTERN.matcher(user.getPhoneNumber()).matches()) {
+            // Homemade regex to check phone numbers in various formats (starting with 0/+33, spaces or not, ...)
+            throw new InvalidPhoneNumberException("Phone number format is invalid");
         }
 
         repository.save(user);

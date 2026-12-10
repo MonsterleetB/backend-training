@@ -12,6 +12,7 @@ import personal.backend_training.entities.User;
 import personal.backend_training.exceptions.DuplicateUsernameException;
 import personal.backend_training.exceptions.InvalidBirthdateException;
 import personal.backend_training.exceptions.InvalidCountryException;
+import personal.backend_training.exceptions.InvalidPhoneNumberException;
 import personal.backend_training.services.UserService;
 import personal.backend_training.utils.TestUsers;
 
@@ -61,6 +62,15 @@ class UserControllerTest {
 
         // Test for country error
         doThrow(new InvalidCountryException("")).when(service).registerUser(dummy);
+
+        restTestClient.post()
+                .uri("/")
+                .body(dummy)
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        // Test for phone number error
+        doThrow(new InvalidPhoneNumberException("")).when(service).registerUser(dummy);
 
         restTestClient.post()
                 .uri("/")

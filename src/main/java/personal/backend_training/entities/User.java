@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import personal.backend_training.enums.Gender;
 
 import java.time.LocalDate;
 import java.util.Date;
@@ -35,12 +36,24 @@ public class User {
     @Size(max = 64)
     private String country;
 
+    private Gender gender;
+
+    private String phoneNumber;
+
+
+
     public User() {}
 
     public User(String username, LocalDate birthdate, String country) {
+        this(username, birthdate, country, Gender.UNSPECIFIED, null);
+    }
+
+    public User(String username, LocalDate birthdate, String country, Gender gender, String phoneNumber) {
         this.username = username;
         this.birthdate = birthdate;
         this.country = country;
+        this.gender = (gender != null) ? gender : Gender.UNSPECIFIED;
+        this.phoneNumber = phoneNumber;
     }
 
     public String getUsername() {
@@ -67,23 +80,45 @@ public class User {
         this.country = country;
     }
 
+    public Gender getGender() {
+        return gender;
+    }
+
+    public void setGender(Gender gender) {
+        this.gender = gender;
+    }
+
+    public String getPhoneNumber() {
+        return phoneNumber;
+    }
+
+    public void setPhoneNumber(String phoneNumber) {
+        this.phoneNumber = phoneNumber;
+    }
+
     @Override
     public String toString() {
-        return "User{" +
+        String dataString =  "User{" +
                 "username='" + username + '\'' +
                 ", birthdate=" + birthdate +
                 ", country='" + country + '\'' +
-                '}';
+                ", gender='" + gender.name() + '\'';
+
+        if (phoneNumber != null) {
+            dataString += ", phoneNumber='" + phoneNumber + '\'';
+        }
+
+        return dataString + '}';
     }
 
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof User user)) return false;
-        return Objects.equals(id, user.id) && Objects.equals(username, user.username) && Objects.equals(birthdate, user.birthdate) && Objects.equals(country, user.country);
+        return Objects.equals(id, user.id) && Objects.equals(username, user.username) && Objects.equals(birthdate, user.birthdate) && Objects.equals(country, user.country) && gender == user.gender && Objects.equals(phoneNumber, user.phoneNumber);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, username, birthdate, country);
+        return Objects.hash(id, username, birthdate, country, gender, phoneNumber);
     }
 }

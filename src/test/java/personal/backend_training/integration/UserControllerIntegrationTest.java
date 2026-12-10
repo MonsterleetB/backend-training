@@ -30,6 +30,7 @@ public class UserControllerIntegrationTest {
     User uTooYoung = TestUsers.testUserTooYoung();
     User uFuture = TestUsers.testUserFuture();
     User uNotFrench = TestUsers.testUserNotFrench();
+    User uWrongPhone = TestUsers.testUserWrongPhone();
 
 
     /// Start to finish test, just to check basic features are working correctly
@@ -91,6 +92,13 @@ public class UserControllerIntegrationTest {
         restTestClient.post()
                 .uri("/")
                 .body(uNotFrench)
+                .exchange()
+                .expectStatus().isBadRequest();
+
+        // invalid phone
+        restTestClient.post()
+                .uri("/")
+                .body(uWrongPhone)
                 .exchange()
                 .expectStatus().isBadRequest();
     }

@@ -8,6 +8,7 @@ import personal.backend_training.entities.User;
 import personal.backend_training.exceptions.DuplicateUsernameException;
 import personal.backend_training.exceptions.InvalidBirthdateException;
 import personal.backend_training.exceptions.InvalidCountryException;
+import personal.backend_training.exceptions.InvalidPhoneNumberException;
 import personal.backend_training.repositories.UserRepository;
 import personal.backend_training.services.UserService;
 import personal.backend_training.utils.TestUsers;
@@ -36,6 +37,7 @@ class UserServiceIntegrationTest {
     User uFuture;
     User uNotFrench;
     User uBoth;
+    User uWrongPhone;
 
     /// Recreate the users before each test
     /// A bit useless for this small project but useful
@@ -51,6 +53,7 @@ class UserServiceIntegrationTest {
         uFuture = TestUsers.testUserFuture();
         uNotFrench = TestUsers.testUserNotFrench();
         uBoth = TestUsers.testUserForeignYoung();
+        uWrongPhone = TestUsers.testUserWrongPhone();
     }
 
     /// Here we test registerUser by simply adding a user and
@@ -94,6 +97,14 @@ class UserServiceIntegrationTest {
 
         // Birthdate checks before country check so this check doesn't execute
         // assertThrows(InvalidCountryException.class, () -> service.registerUser(uBoth));
+
+        assertEquals(0, repository.count());
+    }
+
+    /// Testing registerUser for phone check
+    @Test
+    void registerUserPhoneTest() {
+        assertThrows(InvalidPhoneNumberException.class, () -> service.registerUser(uWrongPhone));
 
         assertEquals(0, repository.count());
     }

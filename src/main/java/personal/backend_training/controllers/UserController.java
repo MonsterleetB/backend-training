@@ -8,6 +8,7 @@ import personal.backend_training.entities.User;
 import personal.backend_training.exceptions.DuplicateUsernameException;
 import personal.backend_training.exceptions.InvalidBirthdateException;
 import personal.backend_training.exceptions.InvalidCountryException;
+import personal.backend_training.exceptions.InvalidPhoneNumberException;
 import personal.backend_training.services.UserService;
 
 import java.util.List;
@@ -20,11 +21,6 @@ public class UserController {
         this.service = service;
     }
 
-    @GetMapping("/test")
-    public String test() {
-        return "Hello world !";
-    }
-
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public void register(@Valid @RequestBody User user) {
@@ -32,7 +28,7 @@ public class UserController {
             service.registerUser(user);
         } catch (DuplicateUsernameException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT);
-        } catch (InvalidBirthdateException | InvalidCountryException e) {
+        } catch (InvalidBirthdateException | InvalidCountryException | InvalidPhoneNumberException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         }
 

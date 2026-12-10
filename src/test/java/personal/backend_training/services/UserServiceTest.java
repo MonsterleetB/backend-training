@@ -12,6 +12,7 @@ import personal.backend_training.entities.User;
 import personal.backend_training.exceptions.DuplicateUsernameException;
 import personal.backend_training.exceptions.InvalidBirthdateException;
 import personal.backend_training.exceptions.InvalidCountryException;
+import personal.backend_training.exceptions.InvalidPhoneNumberException;
 import personal.backend_training.repositories.UserRepository;
 import personal.backend_training.utils.TestUsers;
 
@@ -38,6 +39,7 @@ class UserServiceTest {
     User uFuture;
     User uNotFrench;
     User uBoth;
+    User uWrongPhone;
 
     /// Recreate the users before each test
     /// A bit useless for this small project but useful
@@ -51,6 +53,7 @@ class UserServiceTest {
         uFuture = TestUsers.testUserFuture();
         uNotFrench = TestUsers.testUserNotFrench();
         uBoth = TestUsers.testUserForeignYoung();
+        uWrongPhone = TestUsers.testUserWrongPhone();
     }
 
     /// Here we test registerUser by simply adding a user and
@@ -110,6 +113,27 @@ class UserServiceTest {
         service.registerUser(new User("test2", LocalDate.of(1999,1,1), "france"));
         service.registerUser(new User("test3", LocalDate.of(1999,1,1), "Fr"));
         service.registerUser(new User("test4", LocalDate.of(1999,1,1), "France"));
+
+        verify(repository, times(4)).save(any());
+
+    }
+
+    /// Testing registerUser for country check
+    @Test
+    void registerUserPhoneTest() {
+        assertThrows(InvalidPhoneNumberException.class, () -> service.registerUser(uWrongPhone));
+
+        verify(repository, times(0)).save(any());
+
+        // additional checks for country syntax, not needed normally needed
+        // because already covered by previous tests but just in case the
+        // test users countries are modified for some reason
+        service.registerUser(new User("test1", LocalDate.of(1999,1,1), "fr", null, "+33 5 06 07 08 09"));
+        service.registerUser(new User("test2", LocalDate.of(1999,1,1), "fr", null, "+33 506070809"));
+        service.registerUser(new User("test3", LocalDate.of(1999,1,1), "fr", null, "0506070809"));
+        service.registerUser(new User("test4", LocalDate.of(1999,1,1), "fr", null, "05 06 07 08 09"));
+
+        verify(repository, times(4)).save(any());
 
     }
 }
