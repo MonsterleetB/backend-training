@@ -11,6 +11,8 @@ import java.time.LocalDate;
 import java.util.Date;
 import java.util.Objects;
 
+import static jakarta.persistence.EnumType.STRING;
+
 @Entity
 @Table(name = "users") // Needed because of user is a reserved keyword
 public class User {
@@ -36,7 +38,8 @@ public class User {
     @Size(max = 64)
     private String country;
 
-    private Gender gender;
+    @Enumerated(STRING)
+    private Gender gender = Gender.UNSPECIFIED;
 
     private String phoneNumber;
 
@@ -45,7 +48,7 @@ public class User {
     public User() {}
 
     public User(String username, LocalDate birthdate, String country) {
-        this(username, birthdate, country, Gender.UNSPECIFIED, null);
+        this(username, birthdate, country, null, null);
     }
 
     public User(String username, LocalDate birthdate, String country, Gender gender, String phoneNumber) {
