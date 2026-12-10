@@ -21,7 +21,9 @@ You must have Java 25 and Maven to launch the project.
 
 After cloning, first execute this command to launch the server:
 
-`mvn spring-boot:run`
+```
+mvn spring-boot:run
+```
 
 And voilà! You can now send API requests!
 
@@ -44,7 +46,7 @@ Register a new user using json body, returns 201 Created if everything went well
 POST `http://localhost:8080/`
 
 example json :
-`
+```json
 {
     "username": "Pierre",
     "birthdate": "1999-01-01",
@@ -52,6 +54,6 @@ example json :
     "gender": "MAN",
     "phoneNumber": "06 07 88 56 45"
 }
-`
+```
 
 If you want to test requests quickly, there is a Postman collection in the repo you can import
